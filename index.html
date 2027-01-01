@@ -377,11 +377,12 @@ const POSE=`<svg viewBox="0 0 400 270" role="img" aria-label="ท่านั่
 /* notes: [midi, beats] ; 4 beats per bar, L.per bars per line */
 const Y0=86,SP=14,X0=78,LH=150; // y of bottom line, gap between lines, x of first bar, height of one line
 const at=b=>{const p=L.per*4;return{l:Math.floor(b/p),x:X0+(b%p)*L.bw/4+24}};
-const DIA={60:0,62:1,64:2,65:3,67:4};
-const ny=n=>Y0+SP-DIA[n]*SP/2;
+// white keys above Middle C; a black key is written as the white key below it with a sharp
+const dia=n=>(Math.floor(n/12)-5)*7+[0,0,1,1,2,3,3,4,4,5,5,6][pc(n)];
+const ny=n=>Y0+SP-dia(n)*SP/2;
 let shown=null; // what the staff shows now, to redraw it when the phone turns
-function sheet(notes,{names=false,fingers=false}={}){
-  shown=[notes,{names,fingers}];
+function sheet(notes,{names=false,fingers=false,blue=[]}={}){
+  shown=[notes,{names,fingers,blue}];
   const BW=L.bw,per=L.per,total=notes.reduce((s,x)=>s+x[1],0),lines=Math.ceil(total/4/per),W=X0+BW*Math.min(per,Math.ceil(total/4))+6;
   let s='',b=0;
   for(let l=0;l<lines;l++){
@@ -393,17 +394,18 @@ function sheet(notes,{names=false,fingers=false}={}){
   }
   notes.forEach(([n,d],i)=>{
     const {l,x}=at(b),o=l*LH,y=o+ny(n);
-    s+=`<g class="n" id="n${i}" color="#16151a" data-x="${x}" data-n="${n}" data-b="${b}">`+(n===60?`<path d="M${x-15} ${y}H${x+15}" stroke="#16151a" stroke-width="1.5"/>`:'')
+    s+=`<g class="n" id="n${i}" color="${blue.includes(n)?COL.now:COL.none}" data-x="${x}" data-n="${n}" data-b="${b}">`+(dia(n)===0?`<path d="M${x-15} ${y}H${x+15}" stroke="#16151a" stroke-width="1.5"/>`:'')
+     +(isBlack(n)?`<path d="M${x-20} ${y-9}V${y+11}M${x-15} ${y-11}V${y+9}M${x-23} ${y-2}L${x-12} ${y-5}M${x-23} ${y+5}L${x-12} ${y+2}" stroke="currentColor" stroke-width="1.8"/>`:'')
      +`<ellipse cx="${x}" cy="${y}" rx="8.6" ry="6.2" transform="rotate(-18 ${x} ${y})" stroke="currentColor" stroke-width="2.6" fill="${d>=2?'none':'currentColor'}"/>`
-     +(d<4?`<path d="M${x+8} ${y-3}V${y-46}" stroke="currentColor" stroke-width="2.2"/>`:'')
+     +(d<4?`<path d="${dia(n)<6?`M${x+8} ${y-3}V${y-46}`:`M${x-8} ${y+3}V${y+46}`}" stroke="currentColor" stroke-width="2.2"/>`:'')
      +`<text x="${x}" y="${o+Y0+40}" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">${names?nm(n):''}</text>`
-     +(fingers?`<text x="${x}" y="${o+18}" text-anchor="middle" font-size="15" fill="#77727f">${FING[n]}</text>`:'')+'</g>';
+     +(fingers?`<text x="${x}" y="${o+18}" text-anchor="middle" font-size="15" fill="#77727f">${FING[n]||''}</text>`:'')+'</g>';
     b+=d;
   });
   return `<svg viewBox="0 0 ${W} ${lines*LH-14}" style="max-width:${W}px">${s}<path id="ph" stroke="#2b6fd6" stroke-width="3" opacity="0"/></svg>`;
 }
 const COL={now:'#2b6fd6',good:'#1f8f50',warn:'#b87400',bad:'#cc3527',none:'#16151a'};
-const paint=(i,c)=>{const e=$('#n'+i);if(!e)return;e.setAttribute('color',COL[c]);if(c==='now')follow(+e.dataset.b)};
+const paint=(i,c)=>{const e=$('#n'+i);if(!e)return;e.setAttribute('color',c==='none'&&shown[1].blue?.includes(+e.dataset.n)?COL.now:COL[c]);if(c==='now')follow(+e.dataset.b)};
 /* phones: scroll the staff so the notes being played and the ones after them stay in view */
 let fol=null;
 function follow(b){
@@ -431,9 +433,13 @@ const Q=(...a)=>a.map(n=>[n,1]);
 const C=60,D=62,E=64,F=65,G=67;
 const MARY=[...Q(E,D,C,D,E,E),[E,2],...Q(D,D),[D,2],...Q(E,G),[G,2],...Q(E,D,C,D,E,E,E,E,D,D,E,D),[C,4]];
 const ODE=[...Q(E,E,F,G,G,F,E,D,C,C,D,E),[E,2],[D,2],...Q(E,E,F,G,G,F,E,D,C,C,D,E),[D,2],[C,2]];
+const near=(p,k)=>({ask:`${NAMES[p]} ${k>0?'ขึ้น':'ลง'}${Math.abs(k)===1?'ครึ่งเสียง':'หนึ่งเสียงเต็ม'}`,ok:n=>pc(n)===(p+k+12)%12,pc:(p+k+12)%12});
 const one=p=>({ask:NAMES[p],ok:n=>pc(n)===p,pc:p});
 const rnd=(pool,k)=>{const a=[];while(a.length<k){const x=pool[Math.floor(Math.random()*pool.length)];if(x!==a[a.length-1])a.push(x)}return a};
 // keys = range shown on a phone: per lesson, or per step when one step needs more
+const WHITE=[60,62,64,65,67,69,71,72,74,76,77,79],LINES=[64,67,71,74,77],SPACES=[65,69,72,76];
+// C to G, moving by one or two white keys at a time
+const walk=k=>{const P=[C,D,E,F,G],a=[0];while(a.length<k){const x=a[a.length-1]+[-2,-1,1,2][Math.floor(Math.random()*4)];if(P[x])a.push(x)}return a.map(x=>P[x])};
 const COURSE=[
 {title:'บทที่ 1 รู้จักคีย์',keys:[48,72],steps:[
  {id:'1a',t:'ท่านั่ง',type:'info',html:`<div class="two"><div><p>ท่าที่สบายทำให้เล่นได้นานและไม่เจ็บข้อมือ เปียโนตรวจท่าไม่ได้ จึงเช็กเองทุกครั้งก่อนเริ่ม</p><ul><li>นั่งค่อนไปทางครึ่งหน้าของเก้าอี้ หลังตรง ไหล่ปล่อย</li><li>ปรับเก้าอี้ให้ข้อศอกอยู่ระดับเดียวกับคีย์</li><li>เท้าวางเต็มพื้น</li><li>นิ้วโค้งเหมือนถือส้มลูกหนึ่ง ใช้ปลายนิ้วกด</li><li>ข้อมือไม่ตกและไม่เกร็ง</li></ul><p class="dim">ถ้าเจ็บหรือชา ให้หยุดพักทันที</p></div>${POSE}</div>`},
@@ -458,10 +464,26 @@ const COURSE=[
  {id:'2h',t:'Mary Had a Little Lamb: หาโน้ต',type:'wait',intro:'เพลงแรก เล่นช้าๆ ให้โน้ตถูกก่อน ยังไม่ต้องสนจังหวะ',notes:MARY,names:true,need:.8},
  {id:'2i',t:'Mary Had a Little Lamb: เต็มเพลง',type:'tempo',intro:'เริ่มช้า แล้วค่อยเพิ่มความเร็ว ถ้าติดช่วงไหนให้เลือกซ้อมเฉพาะช่วงนั้น',bpm:60,notes:MARY,names:true},
  {id:'2j',t:'Ode to Joy: หาโน้ต',type:'wait',intro:'ทำนองของ Beethoven ฉบับย่อจังหวะให้ง่าย เพลงนี้ไม่มีชื่อโน้ตช่วยแล้ว',notes:ODE,need:.8},
- {id:'2k',t:'Ode to Joy: เต็มเพลง',type:'tempo',intro:'บทส่งท้าย เล่นทั้งเพลงตามจังหวะ',bpm:60,notes:ODE}
+ {id:'2k',t:'Ode to Joy: เต็มเพลง',type:'tempo',intro:'บทส่งท้าย เล่นทั้งเพลงตามจังหวะ',bpm:60,notes:ODE,end:'จบบทที่ 2 แล้ว ลองกลับไปเล่นสองเพลงนี้ให้เร็วขึ้นทีละ 10'}
+]},
+/* free = open from the start; nohand = no fixed hand position, any finger will do */
+{title:'ทฤษฎีและอ่านโน้ต',keys:[60,79],steps:[
+ {id:'r1',t:'โน้ตมีแค่ 7 ชื่อ',type:'info',range:1,free:true,nohand:true,show:[60,72],play:Q(60,62,64,65,67,69,71,72),html:`<p>คีย์ขาวมีชื่อ 7 ตัว <b>C D E F G A B</b> แล้ววนกลับไปที่ C ใหม่</p><p>จาก C หนึ่งถึง C ถัดไปเรียกว่า <b>octave</b> เสียงเหมือนกันแต่สูงกว่า ตัวเลขท้ายชื่อบอกว่าอยู่ octave ไหน Middle C คือ <b>C4</b> และ C ถัดไปทางขวาคือ <b>C5</b></p><p class="dim">กด "ฟังเสียง" แล้วสังเกตว่าตัวแรกกับตัวสุดท้ายฟังเหมือนกัน</p>`},
+ {id:'r2',t:'เส้นและช่อง',type:'info',range:1,nohand:true,play:Q(...WHITE),html:()=>`<p>บรรทัดมี 5 เส้น 4 ช่อง นับจากล่างขึ้นบน ขยับขึ้นหนึ่งตำแหน่งเท่ากับคีย์ขาวหนึ่งตัว</p><div id="sheet">${sheet(Q(...WHITE),{names:true,blue:SPACES})}</div><ul style="margin-top:16px"><li><b>ทับเส้น</b> จากล่าง: E G B D F</li><li><b>ในช่อง</b> (สีน้ำเงิน) จากล่าง: F A C E สะกดว่า FACE</li><li>C4 อยู่ใต้บรรทัด ต้องมีเส้นน้อยของตัวเอง</li></ul>`},
+ {id:'r3',t:'อ่าน: จุดจำ 3 ตัว',type:'wait',nohand:true,need:.8,intro:'จำ C4 ใต้บรรทัด G4 บนเส้นที่ 2 และ C5 ในช่องที่ 3 ให้แม่น แล้วนับจากตัวที่ใกล้ที่สุด ใช้นิ้วไหนก็ได้',make:()=>Q(...rnd([60,67,72],16))},
+ {id:'r4',t:'อ่าน: โน้ตทับเส้น',type:'wait',nohand:true,need:.8,intro:'เส้นจากล่างขึ้นบนคือ E G B D F ใช้นิ้วไหนก็ได้',make:()=>Q(...rnd(LINES,16))},
+ {id:'r5',t:'อ่าน: โน้ตในช่อง',type:'wait',nohand:true,need:.8,intro:'ช่องจากล่างขึ้นบนคือ F A C E ใช้นิ้วไหนก็ได้',make:()=>Q(...rnd(SPACES,16))},
+ {id:'r6',t:'ก้าวกับข้าม',type:'info',range:1,nohand:true,play:Q(C,D,E,F,C,E,G,E),html:()=>`<p>คนอ่านโน้ตคล่องไม่ได้สะกดทุกตัว แต่ดูว่าโน้ต<b>ห่างจากตัวก่อนหน้าแค่ไหน</b></p><div id="sheet">${sheet(Q(C,D,E,F,C,E,G,E),{names:true})}</div><ul style="margin-top:16px"><li><b>ก้าว</b> (ห้องแรก) จากเส้นไปช่องที่ติดกัน คีย์ขาวถัดไป นิ้วถัดไป</li><li><b>ข้าม</b> (ตั้งแต่ C ไป E ในห้องที่สอง) จากเส้นไปเส้น หรือช่องไปช่อง ข้ามคีย์ขาวหนึ่งตัว</li></ul>`},
+ {id:'r7',t:'อ่าน: ก้าวกับข้าม',type:'wait',keys:[60,67],need:.8,intro:'วางมือขวาที่ C แบบบทที่ 2 ก่อนกดให้ถามว่า ขึ้นหรือลง ก้าวหรือข้าม',make:()=>Q(...walk(16))},
+ {id:'r8',t:'อ่าน: รวม C4 ถึง G5',type:'wait',nohand:true,need:.8,intro:'ไม่ต้องรีบ หาจุดจำที่ใกล้ที่สุดแล้วนับไป ใช้นิ้วไหนก็ได้',make:()=>Q(...rnd(WHITE,16))},
+ {id:'r9',t:'ครึ่งเสียง และ # กับ b',type:'info',range:1,nohand:true,play:[...Q(65,66),[67,2]],html:()=>`<p><b>ครึ่งเสียง</b> คือคีย์ที่ติดกันที่สุด นับคีย์ดำด้วย <b>หนึ่งเสียงเต็ม</b> คือสองครึ่งเสียง</p><div id="sheet">${sheet([...Q(65,66),[67,2]],{names:true})}</div><ul style="margin-top:16px"><li><b>#</b> (ชาร์ป) สูงขึ้นครึ่งเสียง <b>b</b> (แฟลต) ต่ำลงครึ่งเสียง</li><li>คีย์ดำหนึ่งตัวมีสองชื่อ F# กับ Gb คือคีย์เดียวกัน</li><li>E กับ F และ B กับ C ไม่มีคีย์ดำคั่น จึงห่างกันแค่ครึ่งเสียง</li><li>เครื่องหมายหน้าโน้ตมีผลกับโน้ตตำแหน่งนั้นไปจนจบห้อง</li></ul>`},
+ {id:'r10',t:'หาครึ่งเสียง',type:'find',nohand:true,labels:false,need:.75,intro:'เริ่มจากโน้ตที่บอก แล้วกดโน้ตปลายทาง กดที่ octave ไหนก็ได้',make:()=>[near(0,1),near(4,1),near(7,-1),near(0,2),near(11,1),near(4,2),near(5,-1),near(9,-1)]},
+ {id:'r11',t:'บันไดเสียง major',type:'info',range:1,nohand:true,show:[60,62,64,65,67,69,71,72],play:Q(60,62,64,65,67,69,71,72),html:()=>`<p>บันไดเสียง major ใช้ระยะห่างแบบเดียวกันเสมอ ไม่ว่าจะเริ่มที่โน้ตไหน</p><p style="font-size:20px"><b>เต็ม เต็ม ครึ่ง เต็ม เต็ม เต็ม ครึ่ง</b></p><div id="sheet">${sheet(Q(60,62,64,65,67,69,71,72),{names:true})}</div><p style="margin-top:16px">เริ่มที่ C จะได้คีย์ขาวล้วน เริ่มที่ G ต้องใช้ <b>F#</b> แทน F เพื่อให้ระยะยังเหมือนเดิม นี่คือเหตุผลที่แต่ละเพลงมี # หรือ b ไม่เท่ากัน</p>`},
+ {id:'r12',t:'สร้างบันไดเสียง',type:'find',nohand:true,labels:false,need:.75,intro:'ไล่ขึ้นทีละตัว: เต็ม เต็ม ครึ่ง เต็ม เต็ม เต็ม ครึ่ง เริ่มจาก C major แล้วต่อด้วย G major',end:'จบหมวดทฤษฎีและอ่านโน้ตแล้ว กลับมาทำขั้นอ่านวันละหนึ่งรอบจะอ่านได้เร็วขึ้น',
+  make:()=>[0,7].flatMap(r=>[0,2,4,5,7,9,11,12].map((k,i)=>({ask:`${NAMES[r]} major ตัวที่ ${i+1}`,ok:n=>pc(n)===(r+k)%12,pc:(r+k)%12})))}
 ]}];
 const ALL=COURSE.flatMap(c=>c.steps);
-const open=i=>i===0||save.done[ALL[i].id]||save.done[ALL[i-1].id];
+const open=i=>i===0||ALL[i].free||save.done[ALL[i].id]||save.done[ALL[i-1].id];
 let cur=ALL.findIndex(s=>!save.done[s.id]);if(cur<0)cur=0;
 
 function drawNav(){
@@ -483,17 +505,18 @@ const step=()=>cur<0?REVIEW:ALL[cur];
 function drawRange(){
   const s=step(),wide=s.type==='find'||(s.type==='info'&&!s.range);
   const [lo,hi]=L.m?s.keys||(COURSE.find(c=>c.steps.includes(s))||COURSE[0]).keys:wide?[21,108]:[48,84];
-  drawKeys(lo,hi,s.type==='info'||!!s.names,!wide);
+  drawKeys(lo,hi,s.type==='info'||!!s.names,!wide&&!s.nohand);
 }
+const light=s=>{if(s.show)(s.show===true?[60,62,64,65,67]:s.show).forEach(n=>keyEl(n)?.classList.add('next'))};
 function go(i){
   stopEx();awake();cur=i;const s=step();drawNav();menu(false);$('#menu .t').textContent=s.t;$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   drawRange();fol=null;
   $('#main').scrollTop=0;$('#main').className=s.notes||s.make&&s.type!=='find'?'play':'';
   const last=i===ALL.length-1;
-  const foot=`<div class="row"><button id="nextb" class="${s.type==='info'?'main':''}" ${s.type==='info'||save.done[s.id]?'':'disabled'} ${i<0||last&&s.type!=='info'?'hidden':''}>ไปต่อ</button>${s.type!=='info'&&i>=0&&!last&&!save.done[s.id]?'<button id="skip" class="plain">ข้ามไปก่อน</button>':''}</div>`;
+  const foot=`<div class="row">${s.play?'<button id="demo">ฟังเสียง</button>':''}<button id="nextb" class="${s.type==='info'?'main':''}" ${s.type==='info'||save.done[s.id]?'':'disabled'} ${i<0||last&&s.type!=='info'?'hidden':''}>ไปต่อ</button>${s.type!=='info'&&i>=0&&!last&&!save.done[s.id]?'<button id="skip" class="plain">ข้ามไปก่อน</button>':''}</div>`;
   if(s.type==='info'){
     $('#main').innerHTML=`<h2>${s.t}</h2>${typeof s.html==='function'?s.html():s.html}${i===0?START:''}${foot}`;
-    if(s.show)[60,62,64,65,67].forEach(n=>keyEl(n).classList.add('next'));
+    light(s);if(s.play)$('#demo').onclick=()=>demo(s,s.play);
   }else if(s.type==='find'){
     $('#main').innerHTML=`<h2>${s.t}</h2><p>${s.intro}</p><div id="ask"></div><div id="msg" role="status"></div><div id="res" hidden></div>${foot}`;runFind(s);
   }else{
@@ -521,8 +544,8 @@ function result(s,pass,head,list,counts=true){
   feel(pass?'pass':'again');
   const r=$('#res');r.hidden=false;
   const next=pass&&counts&&!s.review&&cur<ALL.length-1;
-  const end=pass&&counts&&cur===ALL.length-1;
-  r.innerHTML=`<h3 class="${pass?'g':'w'}">${head}</h3><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul>${end?'<p style="margin-top:10px">จบบทที่ 2 แล้ว ลองกลับไปเล่นสองเพลงนี้ให้เร็วขึ้นทีละ 10</p>':''}<div class="row"><button id="again">เล่นอีกครั้ง</button></div>`;
+  const end=pass&&counts&&s.end;
+  r.innerHTML=`<h3 class="${pass?'g':'w'}">${head}</h3><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul>${end?`<p style="margin-top:10px">${s.end}</p>`:''}<div class="row"><button id="again">เล่นอีกครั้ง</button></div>`;
   $('#again').onclick=()=>{if(s.type==='tempo'){r.hidden=true;$('#start').click()}else go(cur)};
   const nb=$('#nextb');if(nb&&next){nb.disabled=false;nb.className='main'}
   if($('#skip')&&next)$('#skip').hidden=true;
@@ -566,7 +589,7 @@ function runWait(s,notes){
       else{ex=null;const ok=first/notes.length>=(s.need||.7);result(s,ok,ok?'ผ่าน':'อีกรอบ เล่นช้าลงอีกนิด',[`ถูกตั้งแต่ครั้งแรก ${first} จาก ${notes.length}`,...even(vel)])}
     }else{
       flash(n,'bad');if(!wrong)miss(pc(w),1);wrong=true;
-      say(pc(n)===pc(w)?`ชื่อโน้ตถูก แต่คนละช่วง ต้องเป็น ${full(w)}`:`กด ${nm(n)} แต่ต้องเป็น ${nm(w)} (นิ้ว ${FING[w]})`,'b');
+      say(pc(n)===pc(w)?`ชื่อโน้ตถูก แต่คนละช่วง ต้องเป็น ${full(w)}`:`กด ${nm(n)} แต่ต้องเป็น ${nm(w)}${s.nohand?'':` (นิ้ว ${FING[w]})`}`,'b');
       keyEl(w)?.classList.add('next');
     }
   }};show();
@@ -632,7 +655,7 @@ function runTempo(s,all){
 
 /* example */
 function demo(s,notes){
-  const wasWait=s.type==='wait';stopEx();newBus();clearKeys();$('#res').hidden=true;toTop();
+  const wasWait=s.type==='wait';stopEx();newBus();clearKeys();if($('#res')){$('#res').hidden=true;toTop()}
   if($('#start'))$('#start').textContent=wasWait?'เริ่มใหม่':'เริ่ม';
   const beat=60000/(+$('#bpm')?.value||70),out=outPort(),t0=performance.now()+250,timers=[];let b=0;
   notes.forEach(([n,d],i)=>{
@@ -642,8 +665,8 @@ function demo(s,notes){
     timers.push(setTimeout(()=>{out?.send([0x80,n,0]);paint(i,'none');keyEl(n)?.classList.remove('next')},t+ms-performance.now()));
   });
   say('กำลังเล่นตัวอย่าง');$('#kb').classList.add('demo');
-  const me=ex={stop(){timers.forEach(clearTimeout);if(out)[C,D,E,F,G].forEach(n=>out.send([0x80,n,0]));clearKeys()}};
-  timers.push(setTimeout(()=>{if(ex!==me)return;ex=null;$('#kb').classList.remove('demo');if(wasWait)runWait(s,notes);else say('กดเริ่มเมื่อพร้อม')},t0+b*beat-performance.now()+200));
+  const me=ex={stop(){timers.forEach(clearTimeout);if(out)new Set(notes.map(x=>x[0])).forEach(n=>out.send([0x80,n,0]));clearKeys()}};
+  timers.push(setTimeout(()=>{if(ex!==me)return;ex=null;$('#kb').classList.remove('demo');if(wasWait)runWait(s,notes);else if(s.type==='info')light(s);else say('กดเริ่มเมื่อพร้อม')},t0+b*beat-performance.now()+200));
 }
 addEventListener('pagehide',stopEx);
 // inside a sandboxed frame (a claude.ai artifact) the browser blocks MIDI and Bluetooth
