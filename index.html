@@ -46,7 +46,7 @@ main li{margin-bottom:6px;max-width:66ch}
 #res{background:var(--panel);border-radius:10px;padding:16px 20px;margin-top:14px;max-width:760px}
 #res h3{margin:0 0 6px;font-size:20px}
 #res ul{margin:0;padding-left:20px}
-#kb{position:relative;height:clamp(110px,22vh,180px);border-top:6px solid var(--felt);background:#000;user-select:none;touch-action:none}
+#kb{position:relative;height:clamp(110px,22vh,180px);border-top:6px solid var(--felt);background:#000;overflow:hidden;overflow:clip;user-select:none;touch-action:none}
 .k{position:absolute;top:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px;font-size:13px;line-height:1.3;pointer-events:auto}
 .k.wh{height:100%;background:#f6f2e8;border:1px solid #8c887f;border-top:0;border-radius:0 0 5px 5px;color:#4a4751}
 .k.bl{height:62%;background:#1d1b21;border:1px solid #000;border-radius:0 0 4px 4px;z-index:2;color:#fff}
@@ -57,19 +57,109 @@ main li{margin-bottom:6px;max-width:66ch}
 details{margin-top:14px;max-width:70ch}summary{cursor:pointer;color:var(--dim)}
 select,input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:44px}
 @media(max-width:820px){#mid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:4px}nav h2{display:none}nav button{flex:none;width:auto}.two{grid-template-columns:minmax(0,1fr)}#live{margin-left:0}#ask{font-size:44px}main h2{font-size:24px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* hand on the keys: .next = use this finger now, .tip = get this finger ready, .down = pressed */
+.fin{position:absolute;left:50%;bottom:-14px;top:var(--top);width:min(46%,50px);margin-left:max(-23%,-25px);z-index:3;pointer-events:none;transform-origin:50% 100%;transform:rotate(var(--rot));opacity:.5;border-radius:50px 50px 0 0;background:linear-gradient(90deg,#b98a6b,#e6c4a8 35%,#dcb596 65%,#b08062);box-shadow:0 2px 8px #0006;transition:transform .09s,opacity .15s}
+.fin b{position:absolute;left:18%;right:18%;top:5px;height:24px;line-height:24px;border-radius:12px 12px 9px 9px;background:#f7e3d5;text-align:center;font-size:16px;font-style:normal}
+.f1{--top:58%;--rot:-9deg}.f2{--top:38%;--rot:-2deg}.f3{--top:32%;--rot:0deg}.f4{--top:37%;--rot:2deg}.f5{--top:50%;--rot:6deg}
+.k.tip .fin,.k.next .fin,.k.down .fin{opacity:1}
+.k.tip .fin b,.k.next .fin b{background:var(--next)}
+.k.tip .fin{transform:rotate(var(--rot)) translateY(-7px)}
+.k.next .fin{animation:tap 1s ease-in-out infinite}
+.k.down .fin,.demo .k.next .fin{animation:none;transform:rotate(var(--rot)) translateY(5px) scale(.95)}
+@keyframes tap{0%,45%,100%{transform:rotate(var(--rot)) translateY(-8px)}65%,80%{transform:rotate(var(--rot)) translateY(5px) scale(.95)}}
+.k.has span{position:absolute;top:3px;font-weight:600}
+.k.wh{transition:box-shadow .08s}.k.wh.down{box-shadow:inset 0 7px 12px #0007}
+#fx{position:fixed;left:0;bottom:0;width:100%;pointer-events:none;z-index:4}
+.hf{animation:hf 5s infinite}@keyframes hf{0%,16%{stroke:var(--next)}20%,100%{stroke:#d9b394}}
+nav label{display:flex;gap:10px;align-items:center;padding:6px 8px;min-height:38px;font-size:15px;cursor:pointer}
+nav input{width:18px;height:18px;accent-color:var(--next);flex:none}
+/* phones; keep these two queries in step with PORT and LAND in the script */
+html,body{overscroll-behavior:none}
+#menu{display:none}
+@media (max-width:600px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  #menu{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header{padding:4px 10px;gap:4px 8px}
+  header h1,header .lg,#vel{display:none}
+  header button{padding:4px 12px;min-height:40px;flex:none}
+  #stat{font-size:14px;line-height:1.35}
+  #live{gap:10px;margin-left:auto;font-size:13px;white-space:nowrap}
+  #live b{font-size:15px;min-width:2em}
+  #mid{position:relative;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+  nav{display:none;position:absolute;inset:0;z-index:5;background:var(--bg);border:0;overflow:auto;padding:4px 10px 16px}
+  nav h2{display:block}
+  nav button{width:100%;min-height:44px}
+  .menu nav{display:block}
+  .menu #kb{display:none}
+  main{padding:10px 12px}
+  main.play{container-type:size}
+  .play #sheet{overflow:auto;scroll-behavior:smooth;scrollbar-width:none}
+  #res{padding:10px 14px;margin-top:10px}
+}
+@media (max-width:600px) and (orientation:portrait){
+  #menu{margin-right:auto}
+  #menu .t{display:none}
+  #stat{order:1;flex:1}
+  #live{order:2;flex:1 0 100%;justify-content:flex-end}
+  main h2{font-size:20px}
+  main p{font-size:15px;line-height:1.5;margin-bottom:8px}
+  .row{gap:8px;margin:8px 0}
+  .row button,.row select{padding-left:12px;padding-right:12px}
+  #sheet{padding:4px 6px}
+  .play #sheet{max-height:max(250px,calc(100cqh - 230px))}
+  #kb{height:140px}
+}
+@media (max-width:600px) and (max-height:700px) and (orientation:portrait){
+  .play{display:flex;flex-direction:column}.play>*{flex:none}
+  .play>.intro,.play>details{order:1}
+  .play #sheet{max-height:max(228px,calc(100cqh - 190px))}
+  #kb{height:120px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  header{flex-wrap:nowrap;padding:2px 10px}
+  #menu{flex:0 1 auto;max-width:34%}
+  #menu .l{display:none}
+  #stat{flex:1}
+  #stat.w~#live,#stat.b~#live{display:none}
+  main{padding:4px 12px}
+  main h2,#ask:empty{display:none}
+  .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .row{gap:8px;margin:0}
+  .play{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:4px 12px}
+  .play>*{grid-column:1/-1}
+  .play>.ctl{grid-column:1;grid-row:1;flex-wrap:nowrap;white-space:nowrap}
+  .play>#msg{grid-column:2;grid-row:1;align-self:center;font-size:17px;line-height:1.25}
+  .play>#msg:empty::before{content:attr(data-intro);color:var(--dim);font-size:14px}
+  .play>.intro{order:1;margin-top:6px}
+  .play>details{order:2}
+  .ctl button,.ctl select{padding:4px 10px;min-height:40px}
+  .play #sheet{container-type:size;height:min(calc(100cqh - 46px),142px);max-width:none;padding:2px 8px}
+  .play #sheet svg{width:auto;height:min(100cqh,calc(100cqw * 136 / 972));max-width:none!important;margin:auto 0}
+  #res{max-width:none;margin:0}
+  #res:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
+  #res h3{font-size:18px;margin:0}
+  #res ul,#res p{grid-column:1;font-size:14px;line-height:1.5}
+  #res li{margin:0}
+  #res .row{grid-column:2;grid-row:1/4}
+  #ask{font-size:38px}
+  #kb{height:92px;border-top-width:4px}
+  .k{padding-bottom:2px}.k b{line-height:1.2}
+  .fin b{height:20px;line-height:20px;top:4px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
   <h1>คอร์สเปียโนจากศูนย์</h1>
-  <button id="conn">เชื่อมต่อเปียโน (USB)</button>
+  <button id="menu" aria-expanded="false" aria-controls="nav">☰ <span class="l">บทเรียน</span><span class="t"></span></button>
+  <button id="conn"><span class="lg">เชื่อมต่อเปียโน (</span>USB<span class="lg">)</span></button>
   <button id="bt">Bluetooth</button>
   <span id="stat" class="dim" role="status">ยังไม่ได้เชื่อมต่อ</span>
   <div id="live"><span>โน้ต <b id="lnote">–</b></span><span>แรงกด <b id="lvel">–</b></span><div id="vel"><i></i></div><span>Pedal <b id="lped">ปล่อย</b></span></div>
 </header>
 <div id="mid"><nav id="nav" aria-label="บทเรียน"></nav><main id="main"></main></div>
 <div id="kb" aria-label="คีย์เปียโน"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
 {
@@ -81,10 +171,29 @@ const isBlack=n=>[1,3,6,8,10].includes(pc(n));
 const FING={60:1,62:2,64:3,65:4,67:5};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 
+/* ---------- screen layout: laptop, phone upright (port), phone sideways (land) ---------- */
+const PORT=matchMedia('(max-width:600px) and (orientation:portrait)'),LAND=matchMedia('(max-height:500px) and (orientation:landscape)');
+// per = bars per line, bw = width of one bar; sideways the whole piece is one line that scrolls by itself
+const pick=()=>LAND.matches?{m:'land',per:99,bw:222}:PORT.matches?{m:'port',per:2,bw:180}:{m:'',per:4,bw:222};
+let L=pick();
+
+/* ---------- keep the screen on; let it sleep again after 10 idle minutes ---------- */
+let lock=null,asking=false,idle=0;
+async function awake(){
+  clearTimeout(idle);idle=setTimeout(()=>lock?.release(),6e5);
+  if(lock||asking||!navigator.wakeLock||document.hidden)return;
+  asking=true;
+  try{const w=await navigator.wakeLock.request('screen');lock=w;w.addEventListener('release',()=>{if(lock===w)lock=null})}catch(e){}
+  asking=false;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+addEventListener('pointerdown',awake);
+
 /* ---------- saved progress ---------- */
 const KEY='piano-course-v1';
 let save={done:{},miss:{},offset:0};
 try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+save.set=Object.assign({hand:true,buzz:true,cue:true},save.set);
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 
 /* ---------- audio: metronome and example sound ---------- */
@@ -109,9 +218,47 @@ function click(perf,strong){
   o.connect(g);g.connect(bus);o.start(t);o.stop(t+.06);
 }
 
+/* ---------- feedback without looking: vibration and short sounds (a right note stays silent) ---------- */
+addEventListener('click',audio,{once:true}); // the browser only allows sound after a tap
+const BUZZ={bad:[60,50,60],off:[25],pass:[40,60,40,60,160],again:[120]};
+const CUE={bad:[[0,45]],pass:[[0,72],[110,76],[220,79],[330,84]],again:[[0,67],[150,64]]};
+function feel(k){
+  if(save.set.buzz)navigator.vibrate?.(BUZZ[k]);
+  // in time with the metronome, extra sounds would hide the beat
+  if(!save.set.cue||!CUE[k]||ex?.running)return;
+  const c=audio();if(c.state!=='running')return;
+  CUE[k].forEach(([ms,n])=>{
+    const at=c.currentTime+ms/1000,o=c.createOscillator(),g=c.createGain();
+    o.type=k==='bad'?'triangle':'sine';o.frequency.value=440*2**((n-69)/12);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(k==='bad'?.3:.14,at+.008);g.gain.exponentialRampToValueAtTime(.001,at+.22);
+    o.connect(g);g.connect(c.destination);o.start(at);o.stop(at+.24);
+  });
+}
+
+/* ---------- light and sparks above a pressed key; harder = more ---------- */
+const FX={next:'125,178,255',good:'98,207,142',bad:'255,116,102'},calm=matchMedia('(prefers-reduced-motion:reduce)');
+let sparks=[],beams=[],fxOn=false;
+function burst(n,c,v){
+  const k=keyEl(n);if(!k||calm.matches)return;
+  const q=k.getBoundingClientRect(),now=performance.now(),x=q.left+q.width/2;
+  beams.push({x,w:Math.min(q.width*.8,90),c,t:now});
+  for(let i=0;i<5+v/8;i++)sparks.push({x:x+(Math.random()-.5)*q.width*.6,a:(Math.random()-.5)*.09,u:.07+Math.random()*.1*(.5+v/127),r:1.2+Math.random()*2.2,c,t:now});
+  if(!fxOn){fxOn=true;requestAnimationFrame(drawFx)}
+}
+function drawFx(){
+  const e=$('#fx'),H=90,z=L.m==='land'?.3:1,kb=$('#kb').offsetHeight,W=innerWidth,d=Math.min(devicePixelRatio||1,2),now=performance.now();
+  if(e.width!==Math.round(W*d)||e.height!==H*d){e.width=Math.round(W*d);e.height=H*d;e.style.height=H+'px'}
+  e.style.bottom=kb+'px';
+  const g=e.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  beams=beams.filter(b=>now-b.t<380);sparks=sparks.filter(s=>now-s.t<650);
+  beams.forEach(b=>{const p=Math.max(0,(now-b.t)/380),l=g.createLinearGradient(0,H,0,H-60*z);l.addColorStop(0,`rgba(${FX[b.c]},${.55*(1-p)})`);l.addColorStop(1,`rgba(${FX[b.c]},0)`);g.fillStyle=l;g.fillRect(b.x-b.w/2,H-60*z,b.w,60*z)});
+  sparks.forEach(s=>{const ms=Math.max(0,now-s.t),p=ms/650;g.fillStyle=`rgba(${FX[s.c]},${1-p})`;g.beginPath();g.arc(s.x+s.a*ms,H-(s.u*ms-.00009*ms*ms)*z,s.r*(1-p*.5),0,7);g.fill()});
+  if(beams.length||sparks.length)requestAnimationFrame(drawFx);else fxOn=false;
+}
+
 /* ---------- MIDI ---------- */
 let midi=null,ble=null,ex=null;
-const downAt=new Map();
+const downAt=new Map();let judged=null;
 function refresh(){
   if(ble)return;
   const ins=[...midi.inputs.values()].filter(p=>p.state!=='disconnected');
@@ -175,9 +322,10 @@ function onMidi(e){
   else if(c===0xb0&&a===64)$('#lped').textContent=b?'เหยียบ '+b:'ปล่อย';
 }
 function noteOn(n,v,t){
+  awake();
   downAt.set(n,t);keyEl(n)?.classList.add('down');
   $('#lnote').textContent=full(n);$('#lvel').textContent=v;$('#vel i').style.width=v/1.27+'%';
-  ex?.on?.(n,v,t);
+  judged=null;ex?.on?.(n,v,t);burst(n,judged||'next',v);
 }
 function noteOff(n,t){
   if(!downAt.has(n))return;
@@ -200,9 +348,9 @@ addEventListener('keydown',e=>{
   if(i>=0)fake(60+i);
 });
 addEventListener('keyup',e=>{const n=PC[(e.code||'').replace('Key','').toLowerCase()];if(n)noteOff(n,performance.now())});
-let held=null;
-$('#kb').addEventListener('pointerdown',e=>{const k=e.target.closest('.k');if(k){held=+k.dataset.n;fake(held)}});
-addEventListener('pointerup',()=>{if(held!==null){noteOff(held,performance.now());held=null}});
+const held=new Map(); // one key per finger on a touch screen
+$('#kb').addEventListener('pointerdown',e=>{const k=e.target.closest('.k');if(k){const n=+k.dataset.n;held.set(e.pointerId,n);fake(n)}});
+['pointerup','pointercancel'].forEach(x=>addEventListener(x,e=>{const n=held.get(e.pointerId);if(n!==undefined){held.delete(e.pointerId);noteOff(n,performance.now())}}));
 
 /* ---------- on-screen keyboard ---------- */
 let keys={};
@@ -212,37 +360,40 @@ function drawKeys(lo,hi,labels,fingers){
   const w=100/whites.length;let h='',i=0;
   for(let n=lo;n<=hi;n++){
     if(isBlack(n))h+=`<div class="k bl" data-n="${n}" style="left:${i*w-w*.3}%;width:${w*.6}%"></div>`;
-    else{h+=`<div class="k wh" data-n="${n}" style="left:${i*w}%;width:${w}%">${fingers&&FING[n]?`<b>${FING[n]}</b>`:''}<span>${labels?nm(n):n===60?'●':''}</span></div>`;i++}
+    else{h+=`<div class="k wh${fingers&&FING[n]&&save.set.hand?' has':''}" data-n="${n}" style="left:${i*w}%;width:${w}%">${fingers&&FING[n]?(save.set.hand?`<i class="fin f${FING[n]}"><b>${FING[n]}</b></i>`:`<b>${FING[n]}</b>`):''}<span>${labels?nm(n):n===60?'●':''}</span></div>`;i++}
   }
   $('#kb').innerHTML=h;keys={};document.querySelectorAll('.k').forEach(k=>keys[k.dataset.n]=k);
 }
-const clearKeys=()=>Object.values(keys).forEach(k=>k.classList.remove('next','good','bad'));
-const flash=(n,c)=>{const k=keyEl(n);if(k){k.classList.add(c);setTimeout(()=>k.classList.remove(c),300)}};
+const clearKeys=()=>Object.values(keys).forEach(k=>k.classList.remove('next','tip','good','bad'));
+const flash=(n,c)=>{judged=c;if(c==='bad')feel('bad');const k=keyEl(n);if(k){k.classList.add(c);setTimeout(()=>k.classList.remove(c),300)}};
 
 /* ---------- drawings ---------- */
 const hand=(x,flip)=>{
   const F=[[-62,-18,-34,22],[-34,-92,-22,-10],[-4,-108,-2,-14],[26,-94,18,-10],[54,-62,36,2]];
-  return `<g transform="translate(${x},140) scale(${flip?-1:1},1)"><rect x="-38" y="-18" width="78" height="82" rx="26" fill="#d9b394"/>${F.map(f=>`<path d="M${f[2]} ${f[3]}L${f[0]} ${f[1]}" stroke="#d9b394" stroke-width="21" stroke-linecap="round"/>`).join('')}${F.map((f,i)=>`<text transform="translate(${f[0]},${f[1]+6}) scale(${flip?-1:1},1)" text-anchor="middle" font-size="18" font-weight="600" fill="#16151a">${i+1}</text>`).join('')}</g>`};
+  return `<g transform="translate(${x},140) scale(${flip?-1:1},1)"><rect x="-38" y="-18" width="78" height="82" rx="26" fill="#d9b394"/>${F.map((f,i)=>`<path class="hf" style="animation-delay:${[0,3,1,4,2][i]}s" d="M${f[2]} ${f[3]}L${f[0]} ${f[1]}" stroke="#d9b394" stroke-width="21" stroke-linecap="round"/>`).join('')}${F.map((f,i)=>`<text transform="translate(${f[0]},${f[1]+6}) scale(${flip?-1:1},1)" text-anchor="middle" font-size="18" font-weight="600" fill="#16151a">${i+1}</text>`).join('')}</g>`};
 const HANDS=`<svg viewBox="0 0 400 240" role="img" aria-label="เลขนิ้วมือซ้ายและมือขวา นิ้วโป้งคือ 1 นิ้วก้อยคือ 5" style="max-width:460px;width:100%">${hand(110,true)}${hand(290,false)}<g fill="#aaa5b0" font-size="16" text-anchor="middle"><text x="110" y="232">มือซ้าย</text><text x="290" y="232">มือขวา</text></g></svg>`;
 const POSE=`<svg viewBox="0 0 400 270" role="img" aria-label="ท่านั่ง หลังตรง ข้อศอกระดับเดียวกับคีย์ เท้าวางเต็มพื้น" style="max-width:460px;width:100%"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 255H380" stroke="#35333d" stroke-width="4"/><path d="M70 178H150M84 178V252M136 178V252" stroke="#77727f" stroke-width="8"/><path d="M250 150H372V168H250zM356 168V252M270 168V252" stroke="#77727f" stroke-width="6" fill="#201f26"/><path d="M254 146H330" stroke="#f6f2e8" stroke-width="7"/><path d="M112 160V82" stroke="#7db2ff" stroke-width="32"/><path d="M116 164H196L204 242H226" stroke="#56607a" stroke-width="20"/><path d="M114 88L136 142H236L262 138" stroke="#d9b394" stroke-width="14"/></g><circle cx="116" cy="40" r="23" fill="#d9b394"/><path d="M150 126H246" stroke="#f0bd5a" stroke-width="2" stroke-dasharray="5 5"/><text x="198" y="114" fill="#f0bd5a" font-size="15" text-anchor="middle">แขนขนานพื้น</text></svg>`;
 
-/* notes: [midi, beats] ; 4 beats per bar, 4 bars per line */
-const Y0=86,SP=14; // y of bottom line, gap between lines
+/* notes: [midi, beats] ; 4 beats per bar, L.per bars per line */
+const Y0=86,SP=14,X0=78,LH=150; // y of bottom line, gap between lines, x of first bar, height of one line
+const at=b=>{const p=L.per*4;return{l:Math.floor(b/p),x:X0+(b%p)*L.bw/4+24}};
 const DIA={60:0,62:1,64:2,65:3,67:4};
 const ny=n=>Y0+SP-DIA[n]*SP/2;
+let shown=null; // what the staff shows now, to redraw it when the phone turns
 function sheet(notes,{names=false,fingers=false}={}){
-  const BW=222,X0=78,LH=150,total=notes.reduce((s,x)=>s+x[1],0),lines=Math.ceil(total/16),W=X0+BW*Math.min(4,Math.ceil(total/4))+6;
+  shown=[notes,{names,fingers}];
+  const BW=L.bw,per=L.per,total=notes.reduce((s,x)=>s+x[1],0),lines=Math.ceil(total/4/per),W=X0+BW*Math.min(per,Math.ceil(total/4))+6;
   let s='',b=0;
   for(let l=0;l<lines;l++){
-    const o=l*LH,bars=Math.min(4,Math.ceil((total-l*16)/4)),xe=X0+bars*BW;
+    const o=l*LH,bars=Math.min(per,Math.ceil(total/4)-l*per),xe=X0+bars*BW;
     for(let i=0;i<5;i++)s+=`<path d="M8 ${o+Y0-i*SP}H${xe}" stroke="#77727f"/>`;
     s+=`<path transform="translate(32,${o+Y0})" d="M1 -14C-8 -14 -8 -26 2 -27C14 -28 18 -8 3 -2C-12 3 -24 -12 -16 -27C-9 -40 9 -48 9 -66C9 -78 1 -78 -1 -66C-3 -50 6 -10 7 8C8 20 -6 22 -7 12" fill="none" stroke="#16151a" stroke-width="3" stroke-linecap="round"/>`;
     if(!l)s+=`<g font-size="30" font-weight="600" fill="#16151a" text-anchor="middle"><text x="62" y="${Y0-SP*2-1}">4</text><text x="62" y="${Y0-1}">4</text></g>`;
     for(let i=1;i<=bars;i++)s+=`<path d="M${X0+i*BW} ${o+Y0}V${o+Y0-4*SP}" stroke="#16151a" stroke-width="${i===bars&&l===lines-1?4:1.5}"/>`;
   }
   notes.forEach(([n,d],i)=>{
-    const l=Math.floor(b/16),o=l*LH,x=X0+(b%16)*BW/4+24,y=o+ny(n);
-    s+=`<g class="n" id="n${i}" color="#16151a" data-x="${x}">`+(n===60?`<path d="M${x-15} ${y}H${x+15}" stroke="#16151a" stroke-width="1.5"/>`:'')
+    const {l,x}=at(b),o=l*LH,y=o+ny(n);
+    s+=`<g class="n" id="n${i}" color="#16151a" data-x="${x}" data-n="${n}" data-b="${b}">`+(n===60?`<path d="M${x-15} ${y}H${x+15}" stroke="#16151a" stroke-width="1.5"/>`:'')
      +`<ellipse cx="${x}" cy="${y}" rx="8.6" ry="6.2" transform="rotate(-18 ${x} ${y})" stroke="currentColor" stroke-width="2.6" fill="${d>=2?'none':'currentColor'}"/>`
      +(d<4?`<path d="M${x+8} ${y-3}V${y-46}" stroke="currentColor" stroke-width="2.2"/>`:'')
      +`<text x="${x}" y="${o+Y0+40}" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">${names?nm(n):''}</text>`
@@ -252,7 +403,28 @@ function sheet(notes,{names=false,fingers=false}={}){
   return `<svg viewBox="0 0 ${W} ${lines*LH-14}" style="max-width:${W}px">${s}<path id="ph" stroke="#2b6fd6" stroke-width="3" opacity="0"/></svg>`;
 }
 const COL={now:'#2b6fd6',good:'#1f8f50',warn:'#b87400',bad:'#cc3527',none:'#16151a'};
-const paint=(i,c)=>{const e=$('#n'+i);if(e)e.setAttribute('color',COL[c])};
+const paint=(i,c)=>{const e=$('#n'+i);if(!e)return;e.setAttribute('color',COL[c]);if(c==='now')follow(+e.dataset.b)};
+/* phones: scroll the staff so the notes being played and the ones after them stay in view */
+let fol=null;
+function follow(b){
+  const e=$('#sheet'),g=e?.firstElementChild;if(!L.m||!g)return;
+  const {l}=at(b),k=L.m==='land'?Math.floor(b/8):l;if(k===fol)return;fol=k;
+  const vb=g.viewBox.baseVal,z=g.getBoundingClientRect().width/vb.width;
+  if(L.m==='land')e.scrollTo({left:k?(X0+k*2*L.bw-10)*z:0});
+  else e.scrollTo({top:Math.min(l*LH*z,Math.max(Math.min((l+2)*LH,vb.height)*z+8-e.clientHeight,e.scrollTop))});
+}
+const toTop=()=>{fol=null;if(L.m)$('#main').scrollTop=0};
+function redrawKeys(){
+  const lit=Object.entries(keys).map(([n,k])=>[n,['next','tip','down'].filter(c=>k.classList.contains(c))]);
+  drawRange();lit.forEach(([n,c])=>keys[n]?.classList.add(...c));
+}
+function relayout(){
+  const was=L.m;L=pick();if(L.m===was)return;
+  const col=[...document.querySelectorAll('.n')].map(g=>g.getAttribute('color'));
+  if(shown&&$('#sheet')){$('#sheet').innerHTML=sheet(...shown);col.forEach((c,i)=>$('#n'+i).setAttribute('color',c))}
+  redrawKeys();toTop();const i=col.indexOf(COL.now);if(i>=0)paint(i,'now');
+}
+[PORT,LAND].forEach(q=>q.addEventListener('change',relayout));
 
 /* ---------- course ---------- */
 const Q=(...a)=>a.map(n=>[n,1]);
@@ -261,29 +433,30 @@ const MARY=[...Q(E,D,C,D,E,E),[E,2],...Q(D,D),[D,2],...Q(E,G),[G,2],...Q(E,D,C,D
 const ODE=[...Q(E,E,F,G,G,F,E,D,C,C,D,E),[E,2],[D,2],...Q(E,E,F,G,G,F,E,D,C,C,D,E),[D,2],[C,2]];
 const one=p=>({ask:NAMES[p],ok:n=>pc(n)===p,pc:p});
 const rnd=(pool,k)=>{const a=[];while(a.length<k){const x=pool[Math.floor(Math.random()*pool.length)];if(x!==a[a.length-1])a.push(x)}return a};
+// keys = range shown on a phone: per lesson, or per step when one step needs more
 const COURSE=[
-{title:'บทที่ 1 รู้จักคีย์',steps:[
+{title:'บทที่ 1 รู้จักคีย์',keys:[48,72],steps:[
  {id:'1a',t:'ท่านั่ง',type:'info',html:`<div class="two"><div><p>ท่าที่สบายทำให้เล่นได้นานและไม่เจ็บข้อมือ เปียโนตรวจท่าไม่ได้ จึงเช็กเองทุกครั้งก่อนเริ่ม</p><ul><li>นั่งค่อนไปทางครึ่งหน้าของเก้าอี้ หลังตรง ไหล่ปล่อย</li><li>ปรับเก้าอี้ให้ข้อศอกอยู่ระดับเดียวกับคีย์</li><li>เท้าวางเต็มพื้น</li><li>นิ้วโค้งเหมือนถือส้มลูกหนึ่ง ใช้ปลายนิ้วกด</li><li>ข้อมือไม่ตกและไม่เกร็ง</li></ul><p class="dim">ถ้าเจ็บหรือชา ให้หยุดพักทันที</p></div>${POSE}</div>`},
  {id:'1b',t:'เลขนิ้ว',type:'info',html:`<div class="two"><div><p>นิ้วโป้งคือ <b>1</b> ทั้งสองมือ ไล่ไปจนนิ้วก้อยคือ <b>5</b></p><p>ตัวเลขเหนือโน้ตในคอร์สนี้คือเลขนิ้ว MIDI ไม่รู้ว่าใช้นิ้วไหนกด จึงต้องมองมือตัวเองช่วงแรก</p><p>ลองขยับทีละนิ้ว: 1 3 5 2 4 แล้วสลับมือ</p></div>${HANDS}</div>`},
  {id:'1c',t:'คีย์ดำกลุ่ม 2 และ 3',type:'find',intro:'คีย์ดำเรียงเป็นกลุ่ม 2 ตัว สลับกับกลุ่ม 3 ตัว นี่คือแผนที่ที่ใช้หาทุกโน้ต',labels:false,
   make:()=>[2,3,2,3,3,2].map(k=>({ask:`คีย์ดำในกลุ่ม ${k} ตัว`,ok:n=>(k===2?[1,3]:[6,8,10]).includes(pc(n)),hint:k===2?[1,3]:[6,8,10]}))},
- {id:'1d',t:'หา C',type:'find',intro:'C คือคีย์ขาวที่อยู่ชิดซ้ายของคีย์ดำกลุ่ม 2 ตัว หา C ให้ครบ 5 ตำแหน่ง ห้ามซ้ำที่เดิม',labels:false,distinct:true,make:()=>Array(5).fill(0).map(()=>one(0))},
+ {id:'1d',t:'หา C',type:'find',intro:'C คือคีย์ขาวที่อยู่ชิดซ้ายของคีย์ดำกลุ่ม 2 ตัว หา C ให้ครบ 5 ตำแหน่ง ห้ามซ้ำที่เดิม',labels:false,keys:[36,84],distinct:true,make:()=>Array(5).fill(0).map(()=>one(0))},
  {id:'1e',t:'D และ E',type:'find',intro:'D อยู่ระหว่างคีย์ดำสองตัว ส่วน E อยู่ชิดขวาของกลุ่ม 2 ตัว',labels:false,make:()=>[2,4,2,0,4,2,0,4].map(one)},
  {id:'1f',t:'F G A B',type:'find',intro:'F อยู่ชิดซ้ายของกลุ่ม 3 ตัว แล้วไล่ไปทางขวาเป็น G, A และ B ที่ชิดขวาของกลุ่ม',labels:false,make:()=>[5,11,5,7,9,11,7,9,5,11].map(one)},
  {id:'1g',t:'Middle C',type:'find',intro:'Middle C คือ C ตัวที่ 4 นับจากซ้าย อยู่เกือบกลางเปียโน บนจอมีจุด ● กำกับไว้',labels:false,
   make:()=>[[60,'Middle C'],[72,'C ถัดไปทางขวา'],[60,'Middle C'],[48,'C ถัดจาก Middle C ไปทางซ้าย'],[60,'Middle C']].map(([n,a])=>({ask:a,ok:x=>x===n,exact:n,pc:0}))},
  {id:'1h',t:'ทดสอบท้ายบท',type:'find',intro:'สุ่ม 14 โน้ต กดที่ช่วงไหนก็ได้ ต้องถูกตั้งแต่ครั้งแรก 12 ตัวขึ้นไป',labels:false,need:.85,make:()=>rnd([0,2,4,5,7,9,11],14).map(one)}
 ]},
-{title:'บทที่ 2 มือขวา',steps:[
+{title:'บทที่ 2 มือขวา',keys:[60,67],steps:[
  {id:'2a',t:'วางมือที่ C',type:'info',range:1,show:true,html:`<p>วางนิ้วโป้งขวา (1) ที่ <b>Middle C</b> แล้ววางนิ้วที่เหลือบนคีย์ขาวถัดไปทีละตัว</p><p style="font-size:24px"><b>1 = C &nbsp; 2 = D &nbsp; 3 = E &nbsp; 4 = F &nbsp; 5 = G</b></p><p>ทั้งบทนี้ไม่ต้องย้ายมือ วางค้างไว้ นิ้วที่ยังไม่ใช้ให้แตะคีย์เบาๆ ไม่ยกลอย</p><p class="dim">ลองกดทีละนิ้ว แล้วดูแรงกดมุมขวาบน พยายามให้ทุกนิ้วได้ค่าใกล้กัน นิ้ว 4 กับ 5 มักเบากว่าเพื่อนเป็นปกติ</p>`},
  {id:'2b',t:'ไล่ 5 นิ้ว',type:'wait',intro:'กดตามโน้ตสีน้ำเงิน ไม่ต้องรีบ ระบบรอจนกว่าจะกดถูก',notes:[...Q(C,D,E,F),[G,4],...Q(G,F,E,D),[C,4]],names:true,key:true},
- {id:'2c',t:'อ่านโน้ตบนบรรทัด',type:'info',range:1,html:`<p>โน้ตยิ่งอยู่สูง เสียงยิ่งสูง และคีย์ยิ่งไปทางขวา ขยับจากเส้นไปช่องถัดไปเท่ากับคีย์ขาวหนึ่งตัว</p><div id="sheet">${sheet([...Q(C,D,E,F),[G,4]],{names:true,fingers:true})}</div><ul style="margin-top:16px"><li><b>C</b> มีเส้นน้อยของตัวเองใต้บรรทัด</li><li><b>E</b> อยู่บนเส้นล่างสุด</li><li><b>G</b> อยู่บนเส้นที่ 2 ซึ่งหัวขดของกุญแจซอลพันอยู่</li></ul><p>จำสามตัวนี้ก่อน D กับ F คือตัวที่แทรกอยู่ระหว่างนั้น</p>`},
+ {id:'2c',t:'อ่านโน้ตบนบรรทัด',type:'info',range:1,html:()=>`<p>โน้ตยิ่งอยู่สูง เสียงยิ่งสูง และคีย์ยิ่งไปทางขวา ขยับจากเส้นไปช่องถัดไปเท่ากับคีย์ขาวหนึ่งตัว</p><div id="sheet">${sheet([...Q(C,D,E,F),[G,4]],{names:true,fingers:true})}</div><ul style="margin-top:16px"><li><b>C</b> มีเส้นน้อยของตัวเองใต้บรรทัด</li><li><b>E</b> อยู่บนเส้นล่างสุด</li><li><b>G</b> อยู่บนเส้นที่ 2 ซึ่งหัวขดของกุญแจซอลพันอยู่</li></ul><p>จำสามตัวนี้ก่อน D กับ F คือตัวที่แทรกอยู่ระหว่างนั้น</p>`},
  {id:'2d',t:'ฝึกอ่าน',type:'wait',intro:'คราวนี้ไม่มีชื่อโน้ต ถ้ากดผิด คีย์ที่ถูกจะสว่างขึ้นช่วย',need:.8,make:()=>Q(C,...rnd([C,D,E,F,G],14),C)},
- {id:'2e',t:'ความยาวโน้ต',type:'info',range:1,html:`<p>รูปร่างของโน้ตบอกว่าต้องกดค้างกี่จังหวะ</p><div id="sheet">${sheet([...Q(C,C,C,C),[C,2],[C,2],[C,4]])}</div><ul style="margin-top:16px"><li><b>หัวทึบมีก้าน</b> ค้าง 1 จังหวะ</li><li><b>หัวโปร่งมีก้าน</b> ค้าง 2 จังหวะ</li><li><b>หัวโปร่งไม่มีก้าน</b> ค้าง 4 จังหวะ</li></ul><p>เลข 4/4 หมายถึงหนึ่งห้องมี 4 จังหวะ นับ 1 2 3 4 ออกเสียงไปด้วยจะช่วยมาก</p>`},
+ {id:'2e',t:'ความยาวโน้ต',type:'info',range:1,html:()=>`<p>รูปร่างของโน้ตบอกว่าต้องกดค้างกี่จังหวะ</p><div id="sheet">${sheet([...Q(C,C,C,C),[C,2],[C,2],[C,4]])}</div><ul style="margin-top:16px"><li><b>หัวทึบมีก้าน</b> ค้าง 1 จังหวะ</li><li><b>หัวโปร่งมีก้าน</b> ค้าง 2 จังหวะ</li><li><b>หัวโปร่งไม่มีก้าน</b> ค้าง 4 จังหวะ</li></ul><p>เลข 4/4 หมายถึงหนึ่งห้องมี 4 จังหวะ นับ 1 2 3 4 ออกเสียงไปด้วยจะช่วยมาก</p>`},
  {id:'2f',t:'จังหวะกับโน้ตเดียว',type:'tempo',intro:'ฟังเสียงเคาะ 4 ครั้งก่อน แล้วเริ่มกด C ตามจังหวะ',bpm:60,notes:[...Q(C,C,C,C),[C,2],[C,2],...Q(C,C),[C,2],[C,4]],names:true},
  {id:'2g',t:'5 นิ้วตามจังหวะ',type:'tempo',intro:'ใช้นิ้ว 1 ถึง 5 ให้น้ำหนักเท่ากัน',bpm:60,notes:[...Q(C,D,E,F),[G,2],[G,2],...Q(G,F,E,D),[C,4]],names:true},
  {id:'2h',t:'Mary Had a Little Lamb: หาโน้ต',type:'wait',intro:'เพลงแรก เล่นช้าๆ ให้โน้ตถูกก่อน ยังไม่ต้องสนจังหวะ',notes:MARY,names:true,need:.8},
- {id:'2i',t:'Mary Had a Little Lamb: เต็มเพลง',type:'tempo',intro:'เริ่มช้า แล้วค่อยเพิ่มความเร็ว ถ้าติดบรรทัดไหนให้เลือกซ้อมเฉพาะบรรทัดนั้น',bpm:60,notes:MARY,names:true},
+ {id:'2i',t:'Mary Had a Little Lamb: เต็มเพลง',type:'tempo',intro:'เริ่มช้า แล้วค่อยเพิ่มความเร็ว ถ้าติดช่วงไหนให้เลือกซ้อมเฉพาะช่วงนั้น',bpm:60,notes:MARY,names:true},
  {id:'2j',t:'Ode to Joy: หาโน้ต',type:'wait',intro:'ทำนองของ Beethoven ฉบับย่อจังหวะให้ง่าย เพลงนี้ไม่มีชื่อโน้ตช่วยแล้ว',notes:ODE,need:.8},
  {id:'2k',t:'Ode to Joy: เต็มเพลง',type:'tempo',intro:'บทส่งท้าย เล่นทั้งเพลงตามจังหวะ',bpm:60,notes:ODE}
 ]}];
@@ -294,32 +467,41 @@ let cur=ALL.findIndex(s=>!save.done[s.id]);if(cur<0)cur=0;
 function drawNav(){
   let i=0;
   $('#nav').innerHTML=COURSE.map(c=>`<h2>${c.title}</h2>`+c.steps.map(s=>{const k=i++;return `<button data-i="${k}" class="${save.done[s.id]?'ok':''}" ${open(k)?'':'disabled'} ${k===cur?'aria-current="step"':''}><span class="dot"></span>${s.t}</button>`}).join('')).join('')
-  +`<h2>ทบทวน</h2><button data-i="-1" ${cur===-1?'aria-current="step"':''} ${Object.keys(save.miss).length?'':'disabled'}><span class="dot"></span>โน้ตที่พลาดบ่อย</button>`;
+  +`<h2>ทบทวน</h2><button data-i="-1" ${cur===-1?'aria-current="step"':''} ${Object.keys(save.miss).length?'':'disabled'}><span class="dot"></span>โน้ตที่พลาดบ่อย</button>`
+  +'<h2>ตั้งค่า</h2>'+[['hand','ภาพมือบนคีย์'],['buzz','มือถือสั่นเมื่อกดผิด'],['cue','เสียงบอกผลและกดผิด']].map(([k,x])=>`<label><input type="checkbox" data-set="${k}" ${save.set[k]?'checked':''}>${x}</label>`).join('');
 }
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('#nav').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;save.set[k]=e.target.checked;store();if(k==='hand')redrawKeys();else if(e.target.checked)feel('pass')});
+const menu=on=>{document.body.classList.toggle('menu',on);$('#menu').setAttribute('aria-expanded',on);if(on)$('#nav [aria-current]')?.scrollIntoView({block:'center'})};
+$('#menu').onclick=()=>menu(!document.body.classList.contains('menu'));
 const REVIEW={id:'rev',t:'ทบทวนโน้ตที่พลาดบ่อย',type:'find',labels:false,intro:'สุ่มจากโน้ตที่เคยกดผิด ตอบถูกแล้วโน้ตนั้นจะค่อยๆ หายไปจากรายการ',review:true,
  make:()=>{const p=Object.entries(save.miss).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>+x[0]);[0,7].forEach(x=>{if(p.length<2&&!p.includes(x))p.push(x)});return rnd(p,10).map(one)}};
 const miss=(p,d)=>{if(p===undefined)return;const v=(save.miss[p]||0)+d;if(v>0)save.miss[p]=Math.min(v,10);else delete save.miss[p]};
 
-function stopEx(){if(ex?.stop)ex.stop();ex=null;if(bus){bus.disconnect();bus=null}}
+function stopEx(){$('#kb').classList.remove('demo');if(ex?.stop)ex.stop();ex=null;if(bus){bus.disconnect();bus=null}}
+const step=()=>cur<0?REVIEW:ALL[cur];
+function drawRange(){
+  const s=step(),wide=s.type==='find'||(s.type==='info'&&!s.range);
+  const [lo,hi]=L.m?s.keys||(COURSE.find(c=>c.steps.includes(s))||COURSE[0]).keys:wide?[21,108]:[48,84];
+  drawKeys(lo,hi,s.type==='info'||!!s.names,!wide);
+}
 function go(i){
-  stopEx();cur=i;const s=i<0?REVIEW:ALL[i];drawNav();$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
-  const wide=s.type==='find'||(s.type==='info'&&!s.range);
-  drawKeys(wide?21:48,wide?108:84,s.type==='info'||!!s.names,!wide);
-  $('#main').scrollTop=0;
+  stopEx();awake();cur=i;const s=step();drawNav();menu(false);$('#menu .t').textContent=s.t;$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  drawRange();fol=null;
+  $('#main').scrollTop=0;$('#main').className=s.notes||s.make&&s.type!=='find'?'play':'';
   const last=i===ALL.length-1;
   const foot=`<div class="row"><button id="nextb" class="${s.type==='info'?'main':''}" ${s.type==='info'||save.done[s.id]?'':'disabled'} ${i<0||last&&s.type!=='info'?'hidden':''}>ไปต่อ</button>${s.type!=='info'&&i>=0&&!last&&!save.done[s.id]?'<button id="skip" class="plain">ข้ามไปก่อน</button>':''}</div>`;
   if(s.type==='info'){
-    $('#main').innerHTML=`<h2>${s.t}</h2>${s.html}${i===0?START:''}${foot}`;
+    $('#main').innerHTML=`<h2>${s.t}</h2>${typeof s.html==='function'?s.html():s.html}${i===0?START:''}${foot}`;
     if(s.show)[60,62,64,65,67].forEach(n=>keyEl(n).classList.add('next'));
   }else if(s.type==='find'){
     $('#main').innerHTML=`<h2>${s.t}</h2><p>${s.intro}</p><div id="ask"></div><div id="msg" role="status"></div><div id="res" hidden></div>${foot}`;runFind(s);
   }else{
     const tempo=s.type==='tempo',notes=s.make?s.make():s.notes;
-    $('#main').innerHTML=`<h2>${s.t}</h2><p>${s.intro}</p>`
-     +`<div class="row"><button id="start" class="main">${tempo?'เริ่ม':'เริ่มใหม่'}</button><button id="demo">ฟังตัวอย่าง</button>`
-     +(tempo?`<label>ความเร็ว <select id="bpm">${[40,50,60,70,80,90,100].map(b=>`<option ${b===s.bpm?'selected':''}>${b}</option>`).join('')}</select></label>`+(notes.length>16?`<label>ช่วง <select id="seg"><option value="all">ทั้งเพลง</option><option value="0">บรรทัดแรก</option><option value="1">บรรทัดที่สอง</option></select></label>`:''):'')
-     +`</div><div id="msg" role="status"></div><div id="sheet">${sheet(notes,{names:s.names,fingers:!s.make})}</div><div id="res" hidden></div>${foot}`
+    $('#main').innerHTML=`<h2>${s.t}</h2><p class="intro">${s.intro}</p>`
+     +`<div class="row ctl"><button id="start" class="main">${tempo?'เริ่ม':'เริ่มใหม่'}</button><button id="demo">ฟังตัวอย่าง</button>`
+     +(tempo?`<label>ความเร็ว <select id="bpm">${[40,50,60,70,80,90,100].map(b=>`<option ${b===s.bpm?'selected':''}>${b}</option>`).join('')}</select></label>`+(notes.length>16?`<label>ช่วง <select id="seg"><option value="all">ทั้งเพลง</option><option value="0">ห้อง 1–4</option><option value="1">ห้อง 5–8</option></select></label>`:''):'')
+     +`</div><div id="msg" role="status" data-intro="${s.intro}"></div><div id="sheet">${sheet(notes,{names:s.names,fingers:!s.make})}</div><div id="res" hidden></div>${foot}`
      +(tempo?`<details><summary>เสียงเคาะกับเปียโนไม่ตรงกัน?</summary><div class="row"><label>ชดเชยเวลา (มิลลิวินาที) <input id="off" type="number" min="-300" max="300" step="10" value="${save.offset}" style="width:100px"></label></div><p class="dim">ถ้าเล่นตรงแล้วแต่ผลบอกว่าช้าตลอด ให้ใส่ค่าบวกเท่าที่ผลบอก ลำโพงหรือหูฟัง Bluetooth มักต้องชดเชยมาก</p></details>`:'');
     if(tempo){
       $('#off').onchange=e=>{save.offset=Math.max(-300,Math.min(300,+e.target.value||0));store()};
@@ -331,11 +513,12 @@ function go(i){
   const sk=$('#skip');if(sk)sk.onclick=()=>go(cur+1);
 }
 function redraw(s){const n=s.make();$('#sheet').innerHTML=sheet(n,{names:s.names});$('#demo').onclick=()=>demo(s,n);return n}
-const START=`<details><summary>วิธีต่อเปียโน และลองเล่นก่อนสายมาถึง</summary><ol><li>เสียบ USB-B ที่ช่อง COMPUTER หลัง FP-10 และ USB-C ที่โน้ตบุ๊ก แล้วเปิดเปียโน</li><li>กด "เชื่อมต่อเปียโน (USB)" ด้านบน แล้วกดอนุญาต</li><li>กดคีย์ใดก็ได้ มุมขวาบนต้องขึ้นชื่อโน้ตและแรงกด</li></ol><p>ต่อแบบไร้สาย: กดปุ่ม Bluetooth ด้านบน แล้วเลือก FP-10 ไม่ต้องจับคู่ในหน้าตั้งค่าก่อน</p><p>ถ้าไม่พบเปียโน ให้ปิดโปรแกรมดนตรีอื่น ถอดเสียบสายใหม่ แล้วโหลดหน้านี้อีกครั้ง</p><p>ยังไม่มีสาย ใช้เมาส์คลิกคีย์ด้านล่าง หรือแป้นพิมพ์ A S D F G แทน C D E F G ได้ แต่แรงกดจะเท่ากันหมด</p></details>`;
+const START=`<details><summary>วิธีต่อเปียโน และลองเล่นก่อนสายมาถึง</summary><ol><li>เสียบ USB-B ที่ช่อง COMPUTER หลัง FP-10 และ USB-C ที่โน้ตบุ๊กหรือมือถือ แล้วเปิดเปียโน</li><li>กดปุ่ม USB ด้านบน แล้วกดอนุญาต</li><li>กดคีย์ใดก็ได้ มุมขวาบนต้องขึ้นชื่อโน้ตและแรงกด</li></ol><p>ต่อแบบไร้สาย: กดปุ่ม Bluetooth ด้านบน แล้วเลือก FP-10 ไม่ต้องจับคู่ในหน้าตั้งค่าก่อน</p><p>ถ้าไม่พบเปียโน ให้ปิดโปรแกรมดนตรีอื่น ถอดเสียบสายใหม่ แล้วโหลดหน้านี้อีกครั้ง</p><p>ยังไม่มีสาย แตะหรือคลิกคีย์ด้านล่าง หรือแป้นพิมพ์ A S D F G แทน C D E F G ได้ แต่แรงกดจะเท่ากันหมด</p></details>`;
 const say=(t,c='')=>{const m=$('#msg');if(m){m.textContent=t;m.className=c}};
 function result(s,pass,head,list,counts=true){
   if(pass&&counts&&!s.review){save.done[s.id]=1}
   store();drawNav();
+  feel(pass?'pass':'again');
   const r=$('#res');r.hidden=false;
   const next=pass&&counts&&!s.review&&cur<ALL.length-1;
   const end=pass&&counts&&cur===ALL.length-1;
@@ -343,7 +526,7 @@ function result(s,pass,head,list,counts=true){
   $('#again').onclick=()=>{if(s.type==='tempo'){r.hidden=true;$('#start').click()}else go(cur)};
   const nb=$('#nextb');if(nb&&next){nb.disabled=false;nb.className='main'}
   if($('#skip')&&next)$('#skip').hidden=true;
-  r.scrollIntoView({block:'nearest'});
+  r.scrollIntoView({block:L.m?'start':'nearest'});
 }
 
 /* find a key */
@@ -371,9 +554,9 @@ function runFind(s){
 
 /* wait for the right note */
 function runWait(s,notes){
-  stopEx();clearKeys();$('#res').hidden=true;notes.forEach((_,i)=>paint(i,'none'));
+  stopEx();clearKeys();$('#res').hidden=true;toTop();notes.forEach((_,i)=>paint(i,'none'));
   let i=0,first=0,wrong=false;const vel=[];
-  const show=()=>{paint(i,'now');if(s.key)keyEl(notes[i][0])?.classList.add('next')};
+  const show=()=>{paint(i,'now');if(s.key||s.names)keyEl(notes[i][0])?.classList.add(s.key?'next':'tip')};
   say('กดโน้ตสีน้ำเงิน');
   ex={on(n,v){
     const w=notes[i][0];
@@ -399,37 +582,41 @@ function runTempo(s,all){
   const seg=$('#seg')?.value||'all',bpm=+$('#bpm').value,beat=60000/bpm;
   let b=0;const N=all.map(([n,d],i)=>{const o={n,d,i,b};b+=d;return o}).filter(x=>seg==='all'||Math.floor(x.b/16)===+seg);
   const base=N[0].b,len=N.reduce((a,x)=>a+x.d,0);
-  stopEx();newBus();clearKeys();$('#res').hidden=true;all.forEach((_,i)=>paint(i,'none'));
+  stopEx();newBus();clearKeys();$('#res').hidden=true;toTop();all.forEach((_,i)=>paint(i,'none'));
   const t0=performance.now()+300+4*beat;
   for(let k=-4;k<len;k++)click(t0+k*beat,(k+4)%4===0);
   N.forEach(x=>x.t=t0+(x.b-base)*beat);
   const win=Math.min(beat*.48,420),lat=()=>((ctx.outputLatency||ctx.baseLatency||0)*1000)+save.offset;
-  const vel=[];let extra=0,raf,cnt=null;const live=new Map();
+  const vel=[];let extra=0,raf,cnt=null,tip;const live=new Map();
   $('#start').textContent='หยุด';
-  ex={running:true,stop(){cancelAnimationFrame(raf)},
+  ex={running:true,stop(){cancelAnimationFrame(raf);clearKeys()},
    on(n,v,t){
     t-=lat();if(t<t0-win)return;
     const c=N.filter(x=>x.n===n&&!x.hit&&!x.miss&&Math.abs(t-x.t)<=win).sort((a,b)=>Math.abs(t-a.t)-Math.abs(t-b.t))[0];
     if(!c){extra++;flash(n,'bad');say(`${nm(n)} ไม่ตรงกับโน้ตตอนนี้`,'b');return}
     c.hit=true;c.dt=t-c.t;c.on=t;live.set(n,c);vel.push(v);
     const a=Math.abs(c.dt);paint(c.i,a<=130?'good':'warn');flash(n,'good');
-    say(a<=70?'ตรงจังหวะ':a<=130?'ดี':c.dt<0?'เร็วไป':'ช้าไป',a<=130?'g':'w');
+    if(a>130)feel('off');say(a<=70?'ตรงจังหวะ':a<=130?'ดี':c.dt<0?'เร็วไป':'ช้าไป',a<=130?'g':'w');
    },
    off(n,t){const c=live.get(n);if(c){c.held=t-lat()-c.on;live.delete(n)}}
   };
-  const ph=$('#ph');
   const tick=()=>{
     const now=performance.now(),pos=(now-t0)/beat;
     if(pos<0){const k=Math.max(1,Math.min(4,Math.floor(pos+4)+1));if(k!==cnt){cnt=k;say('นับ '+k)}}
-    const p=Math.max(0,Math.min(pos,len-.01))+base,l=Math.floor(p/16),x=78+(p%16)*222/4+24;
-    ph.setAttribute('d',`M${x} ${l*150+22}V${l*150+108}`);ph.setAttribute('opacity',.6);
+    else if(cnt){cnt=0;if($('#msg').textContent.startsWith('นับ'))say('เล่นตามเส้นสีน้ำเงิน')}
+    const p=Math.max(0,Math.min(pos,len-.01))+base,{l,x}=at(p),ph=$('#ph');
+    follow(p);ph.setAttribute('d',`M${x} ${l*LH+22}V${l*LH+108}`);ph.setAttribute('opacity',.6);
     N.forEach(q=>{if(!q.hit&&!q.miss&&now-lat()>q.t+win){q.miss=true;paint(q.i,'bad');miss(pc(q.n),1)}});
+    if(s.names){ // lift the finger for the coming note
+      const q=N.find(q=>!q.hit&&!q.miss);if(q!==tip){tip=q;Object.values(keys).forEach(k=>k.classList.remove('tip'))}
+      if(q)keyEl(q.n)?.classList.add('tip');
+    }
     if(pos>len+.3)return done();
     raf=requestAnimationFrame(tick);
   };
   const done=()=>{
     live.forEach(c=>c.held=c.d*beat);
-    ex=null;ph.setAttribute('opacity',0);$('#start').textContent='เริ่ม';say('');
+    ex=null;$('#ph').setAttribute('opacity',0);$('#start').textContent='เริ่ม';say('');
     const H=N.filter(x=>x.hit),good=H.filter(x=>Math.abs(x.dt)<=130).length,m=avg(H.map(x=>x.dt));
     const short=H.filter(x=>x.d>=2&&x.held<x.d*beat*.6).length;
     const ok=H.length/N.length>=.85&&good/N.length>=.7&&extra<=Math.ceil(N.length*.15);
@@ -438,14 +625,14 @@ function runTempo(s,all){
     if(short)L.push(`โน้ตยาวปล่อยเร็วไป ${short} ตัว นับในใจให้ครบก่อนยกนิ้ว`);
     L.push(...even(vel));
     const full_=seg==='all';
-    result(s,ok,ok?(full_?'ผ่าน':'บรรทัดนี้ได้แล้ว ลองทั้งเพลง'):H.length/N.length<.85?'ยังพลาดโน้ต ลดความเร็วแล้วลองใหม่':'โน้ตได้แล้ว เหลือจังหวะ',L,full_);
+    result(s,ok,ok?(full_?'ผ่าน':'ช่วงนี้ได้แล้ว ลองทั้งเพลง'):H.length/N.length<.85?'ยังพลาดโน้ต ลดความเร็วแล้วลองใหม่':'โน้ตได้แล้ว เหลือจังหวะ',L,full_);
   };
   raf=requestAnimationFrame(tick);
 }
 
 /* example */
 function demo(s,notes){
-  const wasWait=s.type==='wait';stopEx();newBus();clearKeys();$('#res').hidden=true;
+  const wasWait=s.type==='wait';stopEx();newBus();clearKeys();$('#res').hidden=true;toTop();
   if($('#start'))$('#start').textContent=wasWait?'เริ่มใหม่':'เริ่ม';
   const beat=60000/(+$('#bpm')?.value||70),out=outPort(),t0=performance.now()+250,timers=[];let b=0;
   notes.forEach(([n,d],i)=>{
@@ -454,9 +641,9 @@ function demo(s,notes){
     timers.push(setTimeout(()=>{out?.send([0x90,n,70]);paint(i,'now');keyEl(n)?.classList.add('next')},t-performance.now()));
     timers.push(setTimeout(()=>{out?.send([0x80,n,0]);paint(i,'none');keyEl(n)?.classList.remove('next')},t+ms-performance.now()));
   });
-  say('กำลังเล่นตัวอย่าง');
+  say('กำลังเล่นตัวอย่าง');$('#kb').classList.add('demo');
   const me=ex={stop(){timers.forEach(clearTimeout);if(out)[C,D,E,F,G].forEach(n=>out.send([0x80,n,0]));clearKeys()}};
-  timers.push(setTimeout(()=>{if(ex!==me)return;ex=null;if(wasWait)runWait(s,notes);else say('กดเริ่มเมื่อพร้อม')},t0+b*beat-performance.now()+200));
+  timers.push(setTimeout(()=>{if(ex!==me)return;ex=null;$('#kb').classList.remove('demo');if(wasWait)runWait(s,notes);else say('กดเริ่มเมื่อพร้อม')},t0+b*beat-performance.now()+200));
 }
 addEventListener('pagehide',stopEx);
 // inside a sandboxed frame (a claude.ai artifact) the browser blocks MIDI and Bluetooth
